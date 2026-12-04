@@ -9,7 +9,7 @@
 <meta property="og:description" content="software engineer · ml research · dj">
 <meta name="theme-color" content="#2337A6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232337A6'/%3E%3Cpath d='M12 3.5l2.5 5.5 6 .6-4.5 4 1.4 5.9L12 16.4l-5.4 3.1 1.4-5.9-4.5-4 6-.6z' fill='%23F7F24A'/%3E%3C/svg%3E">
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');else addEventListener('DOMContentLoaded',function(){document.querySelectorAll('video[autoplay]').forEach(function(v){v.removeAttribute('autoplay');v.pause();v.controls=true})})</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion','charging','unbuilt');else addEventListener('DOMContentLoaded',function(){document.querySelectorAll('video[autoplay]').forEach(function(v){v.removeAttribute('autoplay');v.pause();v.controls=true})})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -229,6 +229,46 @@ section.block,footer{position:relative}
 .orb,.stars{display:none}
 .motion .orb,.motion .stars{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 
+/* "what's new?" easter egg: hero pill that jumps to the newest track */
+.whatsnew{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;font:inherit;font-family:var(--mono);font-size:12px;letter-spacing:.02em;
+  color:var(--ink);padding:8px 15px 8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(15,26,92,.45);cursor:pointer;
+  transition:border-color .3s,color .3s,background .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+.whatsnew:hover{border-color:var(--accent);color:var(--accent);background:rgba(15,26,92,.7);transform:translateY(-2px)}
+.whatsnew:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.whatsnew .dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.whatsnew .dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite}
+.whatsnew.seen .dot::after{animation:none}
+@keyframes ping{75%,100%{transform:scale(2.6);opacity:0}}
+.badge{display:inline-block;vertical-align:.3em;margin-left:10px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;
+  line-height:1;padding:5px 9px;border-radius:999px;background:var(--accent);color:var(--panel)}
+.tracks li.fresh .n{color:var(--accent)}
+.tracks li:focus{outline:none}
+.boom-flash{position:fixed;inset:0;pointer-events:none;z-index:80;opacity:0;
+  background:radial-gradient(ellipse at var(--fx,50%) var(--fy,50%),rgba(247,242,74,.28) 0,rgba(247,242,74,.08) 35%,transparent 70%)}
+.boom-star{position:fixed;left:0;top:0;pointer-events:none;z-index:81}
+.boom-tag{position:fixed;left:0;top:0;z-index:82;pointer-events:none;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.04em;
+  white-space:nowrap;padding:9px 15px;border-radius:999px;background:var(--accent);color:var(--panel);box-shadow:0 18px 40px -12px rgba(3,5,26,.7)}
+
+/* intro: a core charges up mid-screen, goes supernova, and the debris builds the "what's new?" button */
+.charging body::before{content:'';position:fixed;inset:0;z-index:89;background:#03040A;animation:introFailsafe 0s 7s forwards}
+@keyframes introFailsafe{to{opacity:0;visibility:hidden}}
+.charging .name .c,.charging .star,.charging .portrait{animation-play-state:paused}
+.unbuilt .whatsnew{opacity:0;pointer-events:none}
+.intro-veil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at center,#0A1038 0%,#03040A 75%)}
+.intro-fx{position:fixed;inset:0;width:100%;height:100%;z-index:91;pointer-events:none}
+.intro-flash{position:fixed;inset:0;z-index:92;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0,rgba(255,250,210,.95) 12%,rgba(247,242,74,.45) 38%,rgba(247,242,74,0) 75%)}
+.intro-flash.small{background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(255,255,255,.95) 0,rgba(255,248,200,.7) 40px,rgba(247,242,74,.28) 160px,rgba(247,242,74,0) 380px)}
+.intro-ring{position:fixed;left:0;top:0;z-index:92;pointer-events:none;border-radius:999px;border:2px solid var(--accent);box-shadow:0 0 24px rgba(247,242,74,.6)}
+.intro-skip{position:fixed;left:0;right:0;bottom:22px;z-index:93;text-align:center;pointer-events:none;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);opacity:.55}
+/* after it's built: glows and floats until the first click */
+.whatsnew.beacon{border-color:rgba(247,242,74,.8);color:var(--accent);animation:beaconGlow 2.4s ease-in-out infinite}
+.motion .whatsnew.beacon{animation:beaconGlow 2.4s ease-in-out infinite,bob 3.2s ease-in-out infinite}
+@keyframes beaconGlow{
+  0%,100%{box-shadow:0 0 0 1px rgba(247,242,74,.35),0 0 16px 2px rgba(247,242,74,.22),0 0 46px 6px rgba(247,242,74,.08)}
+  50%{box-shadow:0 0 0 1px rgba(247,242,74,.75),0 0 28px 6px rgba(247,242,74,.45),0 0 80px 16px rgba(247,242,74,.18)}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+
 @media (max-width:760px){
   .wrap{padding:0 22px}
   .vstrip{display:none}
@@ -273,6 +313,7 @@ section.block,footer{position:relative}
     <main>
       <section id="top" class="hero">
         <div class="hero-main">
+          <button type="button" class="whatsnew" aria-controls="new-track"><span class="dot" aria-hidden="true"></span>what's new?</button>
           <p class="kicker">software engineer · ml research · dj</p>
           <div class="name-row">
             <h1 class="name">renpei cai [chai]</h1>
@@ -303,9 +344,18 @@ section.block,footer{position:relative}
       <section id="work" class="block">
         <div class="sec-head">
           <h2>side a — experience</h2>
-          <span class="mono">5 tracks</span>
+          <span class="mono">6 tracks</span>
         </div>
         <ol class="tracks">
+          <li id="new-track" class="fresh" tabindex="-1">
+            <span class="n mono">00</span>
+            <div class="body">
+              <span class="org">google <span class="role">— software engineering intern, youtube</span><span class="badge">incoming</span></span>
+              <span class="line">joining youtube as a software engineering intern for summer 2027.</span>
+              <span class="stack mono">san bruno, ca · pre-release</span>
+            </div>
+            <span class="when mono">jun – sep 2027</span>
+          </li>
           <li>
             <span class="n mono">01</span>
             <div class="body">
@@ -524,6 +574,89 @@ section.block,footer{position:relative}
     });
   })();
 
+
+  // "what's new?" easter egg: fly down to the newest track and drop it with a boom
+  (function () {
+    var btn = document.querySelector('.whatsnew'), track = document.getElementById('new-track');
+    if (!btn || !track) return;
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var STAR = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 1.5l3.1 6.9 7.4.7-5.6 5 1.7 7.4L12 17.7l-6.6 3.8 1.7-7.4-5.6-5 7.4-.7z" fill="#F7F24A"/></svg>';
+
+    function boom() {
+      track.classList.add('in');   // make sure the scroll reveal has run
+      track.focus({ preventScroll: true });
+      var r = track.getBoundingClientRect(), cx = r.left + Math.min(r.width * .25, 220), cy = r.top + r.height / 2;
+
+      // highlight the row
+      track.animate([
+        { backgroundColor: 'rgba(247,242,74,.22)', boxShadow: '0 0 0 1px rgba(247,242,74,.7), 0 0 60px rgba(247,242,74,.25)' },
+        { backgroundColor: 'rgba(247,242,74,0)', boxShadow: '0 0 0 1px rgba(247,242,74,0), 0 0 60px rgba(247,242,74,0)' }
+      ], { duration: calm ? 1800 : 2400, easing: 'ease-out' });
+      if (calm) return;
+
+      // shake + flash
+      document.querySelector('.wrap').animate([
+        { transform: 'translate(0,0)' }, { transform: 'translate(-10px,4px) rotate(-.35deg)' },
+        { transform: 'translate(9px,-4px) rotate(.35deg)' }, { transform: 'translate(-6px,2px)' },
+        { transform: 'translate(4px,-2px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'translate(0,0)' }
+      ], { duration: 440, easing: 'ease-out' });
+      var flash = document.createElement('div');
+      flash.className = 'boom-flash';
+      flash.style.setProperty('--fx', cx + 'px'); flash.style.setProperty('--fy', cy + 'px');
+      document.body.appendChild(flash);
+      flash.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' })
+        .onfinish = function () { flash.remove(); };
+
+      // star burst
+      for (var i = 0; i < 22; i++) {
+        var s = document.createElement('span'), size = 8 + Math.random() * 18;
+        var ang = Math.random() * Math.PI * 2, dist = 70 + Math.random() * 170;
+        var tx = Math.cos(ang) * dist, ty = Math.sin(ang) * dist * .7, rot = (Math.random() - .5) * 540;
+        s.className = 'boom-star'; s.innerHTML = STAR;
+        s.style.width = s.style.height = size + 'px';
+        document.body.appendChild(s);
+        var at = function (dx, dy, sc, rr) {
+          return 'translate(' + (cx - size / 2 + dx) + 'px,' + (cy - size / 2 + dy) + 'px) rotate(' + rr + 'deg) scale(' + sc + ')';
+        };
+        s.animate([
+          { transform: at(0, 0, .2, 0), opacity: 1 },
+          { transform: at(tx, ty, 1, rot * .8), opacity: 1, offset: .55 },
+          { transform: at(tx * 1.08, ty + 40, .6, rot), opacity: 0 }
+        ], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' })
+          .onfinish = function () { this.effect.target.remove(); };
+      }
+
+      // "new drop" tag pops above the row
+      var t = document.createElement('div');
+      t.className = 'boom-tag'; t.setAttribute('aria-hidden', 'true');
+      t.textContent = '★ new drop · summer 2027';
+      document.body.appendChild(t);
+      var w = t.offsetWidth, h = t.offsetHeight;
+      var x = Math.max(12, Math.min(innerWidth - w - 12, cx - w / 2)), y = Math.max(12, r.top - h - 12);
+      var pos = function (dy, sc) { return 'translate(' + x + 'px,' + (y + dy) + 'px) scale(' + sc + ')'; };
+      t.animate([
+        { transform: pos(16, .3), opacity: 0 }, { transform: pos(-3, 1.12), opacity: 1, offset: .1 },
+        { transform: pos(0, 1), opacity: 1, offset: .18 }, { transform: pos(-6, 1), opacity: 1, offset: .82 },
+        { transform: pos(-14, .9), opacity: 0 }
+      ], { duration: 2200, easing: 'ease-out', fill: 'both' }).onfinish = function () { t.remove(); };
+    }
+
+    btn.addEventListener('click', function () {
+      btn.classList.add('seen'); btn.classList.remove('beacon');
+      var fired = false, fire = function () {
+        if (fired) return; fired = true;
+        removeEventListener('scrollend', fire); boom();
+      };
+      var r0 = track.getBoundingClientRect(), mid = r0.top + r0.height / 2;
+      var already = Math.abs(mid - innerHeight / 2) < 40;   // nothing to scroll: boom right away
+      track.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+      if (already) { setTimeout(fire, 60); return; }
+      if ('onscrollend' in window) { addEventListener('scrollend', fire); setTimeout(fire, 1600); }
+      else setTimeout(fire, calm ? 50 : 900);
+      if (calm) fire();
+    });
+  })();
+
   // motion layer: name split, scroll reveals, cursor spotlight
   (function () {
     if (!document.documentElement.classList.contains('motion')) return;
@@ -540,10 +673,11 @@ section.block,footer{position:relative}
     name.classList.add('split');
 
     // hero copy follows the name
+    var charging = document.documentElement.classList.contains('charging');
     ['.kicker', '.intro', '.np'].forEach(function (s, k) {
       var el = document.querySelector(s);
       el.classList.add('rv');
-      el.style.setProperty('--d', (650 + k * 130) + 'ms');
+      el.style.setProperty('--d', ((charging ? 250 : 650) + k * 130) + 'ms');
     });
 
     // everything below the fold, staggered by position among siblings
@@ -559,7 +693,13 @@ section.block,footer{position:relative}
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.rv, section.block, footer').forEach(function (el) { io.observe(el); });
+    document.querySelectorAll('.rv, section.block, footer').forEach(function (el) {
+      if (charging && el.closest('.hero')) return;   // the hero waits for the intro's explosion
+      io.observe(el);
+    });
+    if (charging) document.addEventListener('intro:reveal', function () {
+      document.querySelectorAll('.hero .rv').forEach(function (el) { io.observe(el); });
+    }, { once: true });
 
     // soft spotlight that follows the cursor (mouse devices only)
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -1035,6 +1175,278 @@ section.block,footer{position:relative}
       }
       requestAnimationFrame(frame);
     })();
+  })();
+
+  // intro: a core charges up mid-screen, supercharges, explodes, and the debris flies in to build "what's new?"
+  (function () {
+    var root = document.documentElement, btn = document.querySelector('.whatsnew');
+    if (!root.classList.contains('charging')) { if (btn) btn.classList.add('beacon'); return; }
+
+    var revealed = false, done = false, raf = 0;
+    function reveal() {   // let the hero animate in behind the explosion
+      if (revealed) return; revealed = true;
+      root.classList.remove('charging');
+      document.dispatchEvent(new Event('intro:reveal'));
+    }
+    var b0 = btn && btn.getBoundingClientRect();
+    if (!btn || b0.bottom < 0 || b0.top > innerHeight) {   // button isn't on screen (e.g. reloaded mid-page): skip it
+      root.classList.remove('unbuilt'); reveal(); if (btn) btn.classList.add('beacon'); return;
+    }
+
+    function el(tag, cls) { var e = document.createElement(tag); e.className = cls; document.body.appendChild(e); return e; }
+    var veil = el('div', 'intro-veil'), cv = el('canvas', 'intro-fx'), hint = el('div', 'intro-skip');
+    cv.setAttribute('aria-hidden', 'true'); veil.setAttribute('aria-hidden', 'true'); hint.setAttribute('aria-hidden', 'true');
+    hint.textContent = 'click to skip';
+    var ctx = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2), W, H, CX, CY, R;
+    function fit() {
+      W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); CX = W / 2; CY = H / 2; R = Math.hypot(W, H) / 2;
+    }
+    fit(); addEventListener('resize', fit);
+
+    var CHARGE = 1500, SUPER = 480, BOOM = CHARGE + SUPER, GATHER = BOOM + 360, MAXA = .055;
+    var COLS = ['247,242,74', '247,242,74', '255,214,120', '169,196,255', '244,242,234'];
+    var N = W < 700 ? 170 : 300, P = [], rings = [], nextRing = 0, boomed = false, gathering = false, arrived = 0;
+    var wrap = document.querySelector('.wrap'), S = [], rumble = 0, slamAt = 0, BX = 0, BY = 0, BH = 0;
+
+    function spawn(q, born) {
+      q.a = Math.random() * Math.PI * 2; q.r = R * (.45 + Math.random() * .65); q.born = born;
+      q.x = q.px = CX + Math.cos(q.a) * q.r; q.y = q.py = CY + Math.sin(q.a) * q.r;
+    }
+    for (var i = 0; i < N; i++) {
+      var q = { c: COLS[i % COLS.length], s: .8 + Math.random() * 1.8, w: .0012 + Math.random() * .0018 };
+      spawn(q, Math.random() * 700); P.push(q);
+    }
+
+    function streak(q, a) {
+      ctx.strokeStyle = 'rgba(' + q.c + ',' + a + ')'; ctx.lineWidth = q.s;
+      ctx.beginPath(); ctx.moveTo(q.px, q.py); ctx.lineTo(q.x, q.y); ctx.stroke();
+    }
+    function glow(x, y, core, rad, a) {
+      var g = ctx.createRadialGradient(x, y, 0, x, y, rad), k = Math.min(.95, core / rad);
+      g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+      g.addColorStop(k, 'rgba(255,248,200,' + a * .9 + ')');
+      g.addColorStop(Math.min(.98, k * 2.4), 'rgba(247,242,74,' + a * .4 + ')');
+      g.addColorStop(1, 'rgba(247,242,74,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // phase 1 + 2: vortex spirals into a growing core, then it shrinks, crackles and shakes
+    function charge(t, dt) {
+      var p = Math.min(1, t / CHARGE), sup = t > CHARGE ? (t - CHARGE) / SUPER : 0;
+      var core = sup ? 8 + 22 * (1 - sup) : 6 + 24 * p * p;
+      var jx = (Math.random() - .5) * 8 * sup, jy = (Math.random() - .5) * 8 * sup;
+      cv.style.transform = sup ? 'translate(' + jx.toFixed(1) + 'px,' + jy.toFixed(1) + 'px)' : '';
+
+      // shockwave rings converging into the core
+      if (t >= nextRing) { rings.push(t); nextRing = t + (sup ? 110 : 420 - 200 * p); }
+      rings = rings.filter(function (rt) {
+        var e = (t - rt) / 650; if (e >= 1) return false;
+        var rr = core + (R * .7 - core) * (1 - e * e);
+        ctx.strokeStyle = 'rgba(169,196,255,' + (e * .35).toFixed(3) + ')'; ctx.lineWidth = 1 + e * 2;
+        ctx.beginPath(); ctx.arc(CX, CY, rr, 0, Math.PI * 2); ctx.stroke();
+        return true;
+      });
+
+      for (var i = 0; i < N; i++) {
+        var q = P[i]; if (t < q.born) continue;
+        q.px = q.x; q.py = q.y;
+        q.r -= dt * (.08 + .55 * p + 1.6 * sup) * (.35 + q.r / R);
+        q.a += Math.min(MAXA, dt * q.w * (1 + 3 * p + 6 * sup) * Math.min(4, Math.sqrt(R / (q.r + 30))));
+        if (q.r < core * 1.1) {
+          if (sup) q.r = core + 3 + Math.random() * 6;   // supercharged: everything orbits tight
+          else { spawn(q, t); continue; }                // still charging: absorbed, respawn at the edge
+        }
+        q.x = CX + Math.cos(q.a) * q.r; q.y = CY + Math.sin(q.a) * q.r;
+        streak(q, (Math.min(1, (t - q.born) / 300) * (.45 + .55 * p)).toFixed(3));
+      }
+
+      // lightning crackle while supercharged
+      if (sup && Math.random() < .5 + .5 * sup) {
+        for (var k = 0; k < 1 + sup * 4; k++) {
+          var a = Math.random() * Math.PI * 2, len = 40 + Math.random() * 140 * (1 + sup), x = CX + Math.cos(a) * core, y = CY + Math.sin(a) * core;
+          ctx.strokeStyle = 'rgba(225,235,255,.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y);
+          for (var j = 1; j <= 5; j++) {
+            var d = core + len * j / 5, aa = a + (Math.random() - .5) * .5;
+            ctx.lineTo(CX + Math.cos(aa) * d, CY + Math.sin(aa) * d);
+          }
+          ctx.stroke();
+        }
+      }
+      glow(CX + jx, CY + jy, core, core * (4 + 3 * p + 9 * sup) * (1 + .08 * Math.sin(t / 55)), .3 + .2 * sup);
+    }
+
+    // phase 3: supernova
+    function boom() {
+      boomed = true; cv.style.transform = '';
+      var f = el('div', 'intro-flash');
+      f.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = function () { f.remove(); };
+      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, delay: 120, easing: 'ease-out', fill: 'forwards' });
+      veil.style.pointerEvents = 'none';
+      document.querySelector('.wrap').animate([
+        { transform: 'translate(0,0)' }, { transform: 'translate(-12px,5px) rotate(-.4deg)' },
+        { transform: 'translate(10px,-5px) rotate(.4deg)' }, { transform: 'translate(-6px,3px)' },
+        { transform: 'translate(3px,-1px)' }, { transform: 'translate(0,0)' }
+      ], { duration: 520, easing: 'ease-out' });
+      reveal();
+      P.forEach(function (q) {
+        var a = Math.random() * Math.PI * 2, sp = .4 + Math.pow(Math.random(), .6) * 3;
+        q.x = q.px = CX + Math.cos(a) * 6; q.y = q.py = CY + Math.sin(a) * 6;
+        q.vx = Math.cos(a) * sp; q.vy = Math.sin(a) * sp;
+      });
+    }
+
+    // a point on (or inside) the pill-shaped button
+    function pillPoint(b, edge) {
+      var rad = b.height / 2;
+      if (!edge) return [b.left + rad * .6 + Math.random() * (b.width - rad * 1.2), b.top + b.height * (.2 + .6 * Math.random())];
+      var straight = Math.max(0, b.width - 2 * rad), d = Math.random() * (2 * straight + 2 * Math.PI * rad);
+      if (d < straight) return [b.left + rad + d, b.top];
+      d -= straight; if (d < straight) return [b.left + rad + d, b.bottom];
+      var a = (d - straight) / rad;
+      if (a < Math.PI) return [b.right - rad + Math.sin(a) * rad, b.top + rad - Math.cos(a) * rad];
+      a -= Math.PI; return [b.left + rad - Math.sin(a) * rad, b.top + rad + Math.cos(a) * rad];
+    }
+
+    // phase 4: debris drifts, then curves into the button and assembles it
+    function burst(t, dt) {
+      var bt = t - BOOM;
+      if (bt < 800) {   // expanding shockwaves + fading core
+        var a1 = 1 - bt / 800;
+        ctx.strokeStyle = 'rgba(255,248,200,' + (a1 * .9).toFixed(3) + ')'; ctx.lineWidth = 1 + 14 * a1;
+        ctx.beginPath(); ctx.arc(CX, CY, bt * 2.4, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(169,196,255,' + (a1 * .6).toFixed(3) + ')'; ctx.lineWidth = 1 + 6 * a1;
+        ctx.beginPath(); ctx.arc(CX, CY, bt * 1.3, 0, Math.PI * 2); ctx.stroke();
+        if (bt < 400) glow(CX, CY, 20, 160 * (1 + bt / 200), .5 * (1 - bt / 400));
+      }
+      if (!gathering && t >= GATHER) {
+        gathering = true;
+        var b = btn.getBoundingClientRect();
+        P.forEach(function (q, i) {
+          var pt = pillPoint(b, i % 5 < 3);
+          q.tx = pt[0]; q.ty = pt[1]; q.g0 = t + Math.random() * 420; q.gd = 650 + Math.random() * 450; q.sx = null;
+        });
+      }
+      var drag = Math.pow(.993, dt);
+      for (var i = 0; i < N; i++) {
+        var q = P[i]; q.px = q.x; q.py = q.y;
+        if (!gathering || t < q.g0) {
+          q.vx *= drag; q.vy *= drag; q.x += q.vx * dt; q.y += q.vy * dt;
+        } else {
+          if (q.sx === null) { q.sx = q.x; q.sy = q.y; q.cx = q.x + q.vx * 240; q.cy = q.y + q.vy * 240; }
+          var u = Math.min(1, (t - q.g0) / q.gd), e = .3 * u + .7 * u * u * u, m = 1 - e;   // accelerates into the button
+          q.x = m * m * q.sx + 2 * m * e * q.cx + e * e * q.tx;
+          q.y = m * m * q.sy + 2 * m * e * q.cy + e * e * q.ty;
+          if (u === 1 && !q.home) { q.home = true; arrived++; rumble += 1; sparks(q.tx, q.ty, 2, .9, q.c); }
+        }
+        streak(q, q.home ? (slamAt ? Math.max(0, .55 - (t - slamAt) / 500) : .55) : .95);
+      }
+      // impact sparks
+      S = S.filter(function (k) {
+        k.life -= dt; if (k.life <= 0) return false;
+        k.px = k.x; k.py = k.y; k.vy += .0016 * dt; k.vx *= drag; k.vy *= drag; k.x += k.vx * dt; k.y += k.vy * dt;
+        streak(k, Math.min(1, k.life / 200).toFixed(3));
+        return true;
+      });
+
+      var frac = arrived / N;
+      if (!slamAt) {
+        btn.style.opacity = (frac * .75).toFixed(3);
+        btn.style.filter = 'blur(' + ((1 - frac) * 5).toFixed(1) + 'px) brightness(' + (1 + frac).toFixed(2) + ')';
+        // rumble builds with every hit
+        rumble *= Math.pow(.9, dt / 16);
+        var amp = Math.min(10, rumble * .45);
+        var sh = amp > .3 ? 'translate(' + ((Math.random() - .5) * 2 * amp).toFixed(1) + 'px,' + ((Math.random() - .5) * 2 * amp).toFixed(1) + 'px)' : '';
+        wrap.style.transform = sh; cv.style.transform = sh;
+        if (frac > .96 || bt > 3200) { slamAt = t; slam(); }
+      } else {
+        var st = t - slamAt, a2 = Math.max(0, 1 - st / 560);
+        ctx.strokeStyle = 'rgba(255,248,200,' + a2.toFixed(3) + ')'; ctx.lineWidth = 1 + 10 * a2;
+        ctx.beginPath(); ctx.arc(BX, BY, BH + st * 1.1, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(247,242,74,' + (a2 * .7).toFixed(3) + ')'; ctx.lineWidth = 1 + 5 * a2;
+        ctx.beginPath(); ctx.arc(BX, BY, BH + st * .55, 0, Math.PI * 2); ctx.stroke();
+        if (st < 220) glow(BX, BY, 14, 120 + st * .6, .45 * (1 - st / 220));
+        if (st > 600) finish(false);
+      }
+    }
+
+    function sparks(x, y, n, power, c) {
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2, sp = (.3 + Math.random()) * power;
+        S.push({ x: x, y: y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - .2 * power,
+                 c: c || COLS[i % COLS.length], s: .8 + Math.random() * 1.4, life: 250 + Math.random() * 450 });
+      }
+    }
+
+    // the last particles land: the button slams into place
+    function slam() {
+      var b = btn.getBoundingClientRect();
+      BX = b.left + b.width / 2; BY = b.top + b.height / 2; BH = b.height / 2;
+      wrap.style.transform = ''; cv.style.transform = '';
+      root.classList.remove('unbuilt'); btn.style.opacity = ''; btn.style.filter = '';
+      btn.classList.add('beacon');
+      btn.animate([
+        { transform: 'scale(1.5)', filter: 'brightness(3.4)' },
+        { transform: 'scale(.86,.78)', filter: 'brightness(2.2)', offset: .16 },
+        { transform: 'scale(1.1,1.06)', filter: 'brightness(1.4)', offset: .4 },
+        { transform: 'scale(.97)', filter: 'brightness(1.1)', offset: .64 },
+        { transform: 'none', filter: 'none' }
+      ], { duration: 950, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      var f = el('div', 'intro-flash small');
+      f.style.setProperty('--fx', BX + 'px'); f.style.setProperty('--fy', BY + 'px');
+      f.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' }).onfinish = function () { f.remove(); };
+      // heavy thud: big, low-frequency shake that settles
+      wrap.animate([
+        { transform: 'translate(0,0)' }, { transform: 'translate(-4px,16px) scale(.994)', offset: .08 },
+        { transform: 'translate(10px,-9px)', offset: .22 }, { transform: 'translate(-8px,6px)', offset: .36 },
+        { transform: 'translate(5px,-4px)', offset: .5 }, { transform: 'translate(-3px,2px)', offset: .66 },
+        { transform: 'translate(1px,-1px)', offset: .82 }, { transform: 'translate(0,0)' }
+      ], { duration: 700, easing: 'ease-out' });
+      sparks(BX, BY, 48, 2.2);
+    }
+
+    function frame(now) {
+      var t = now - t0, dt = Math.min(40, now - last); last = now;
+      ctx.globalCompositeOperation = 'destination-out';   // fade the previous frame: motion trails
+      ctx.fillStyle = 'rgba(0,0,0,' + (t < BOOM ? .22 : .3) + ')'; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      if (t < BOOM) charge(t, dt); else { if (!boomed) boom(); burst(t, dt); }
+      if (!done) raf = requestAnimationFrame(frame);
+    }
+
+    function finish(pop) {
+      if (done) return; done = true;
+      cancelAnimationFrame(raf); reveal();
+      removeEventListener('keydown', skip); removeEventListener('wheel', skip); removeEventListener('touchmove', skip);
+      removeEventListener('resize', fit);
+      wrap.style.transform = ''; cv.style.transform = '';
+      root.classList.remove('unbuilt'); btn.style.opacity = ''; btn.style.filter = '';
+      btn.classList.add('beacon');
+      if (pop) {
+        btn.animate([
+          { transform: 'scale(.7)', filter: 'brightness(3) blur(3px)', opacity: .6 },
+          { transform: 'scale(1.14)', filter: 'brightness(1.8)', opacity: 1, offset: .4 },
+          { transform: 'none', filter: 'none', opacity: 1 }
+        ], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
+        var b = btn.getBoundingClientRect(), ring = el('div', 'intro-ring');
+        ring.style.cssText = 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px';
+        ring.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5,2.6)', opacity: 0 }],
+          { duration: 750, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).onfinish = function () { ring.remove(); };
+      }
+      [veil, hint, cv].forEach(function (x) {
+        x.animate([{ opacity: getComputedStyle(x).opacity }, { opacity: 0 }], { duration: 400, fill: 'forwards' })
+          .onfinish = function () { x.remove(); };
+      });
+    }
+    function skip(e) {
+      if (e.type === 'keydown' && ['Escape', 'Enter', ' '].indexOf(e.key) < 0) return;
+      finish(true);
+    }
+    veil.addEventListener('pointerdown', skip);
+    addEventListener('keydown', skip); addEventListener('wheel', skip, { passive: true }); addEventListener('touchmove', skip, { passive: true });
+
+    var t0 = performance.now(), last = t0;
+    raf = requestAnimationFrame(frame);
   })();
 </script>
 </body>
